@@ -220,4 +220,83 @@ export const tools: Tool[] = [
       };
     },
   },
+  
+  // 6. Flashcard generator
+  {
+    name: "flashcard_generator",
+    description:
+      "Generate study flashcards for a topic. Each flashcard contains a question on the front and its answer on the back, suitable for active recall and revision.",
+    parameters: {
+      type: "object",
+      properties: {
+        topic: {
+          type: "string",
+          description: "The subject or topic for the flashcards.",
+        },
+        count: {
+          type: "number",
+          description: "Number of flashcards to generate.",
+        },
+        difficulty: {
+          type: "string",
+          enum: ["easy", "medium", "hard"],
+          description: "The difficulty level of the flashcards.",
+        },
+        flashcards: {
+          type: "array",
+          description:
+            "The generated flashcards, each with a question and answer.",
+          items: {
+            type: "object",
+            properties: {
+              question: {
+                type: "string",
+                description: "The question shown on the front.",
+              },
+              answer: {
+                type: "string",
+                description: "The answer shown on the back.",
+              },
+            },
+            required: ["question", "answer"],
+          },
+        },
+      },
+      required: ["topic", "count", "difficulty", "flashcards"],
+    },
+    run: async ({ topic, count, difficulty, flashcards }) => {
+      if (!Array.isArray(flashcards) || flashcards.length === 0) {
+        throw new Error("At least one flashcard is required.");
+      }
+
+      const validatedFlashcards = flashcards.map(
+        (card: { question: string; answer: string }) => {
+          if (
+            typeof card.question !== "string" ||
+            !card.question.trim() ||
+            typeof card.answer !== "string" ||
+            !card.answer.trim()
+          ) {
+            throw new Error(
+              "Every flashcard must have a non-empty question and answer."
+            );
+          }
+
+          return {
+            question: card.question.trim(),
+            answer: card.answer.trim(),
+          };
+        }
+      );
+
+      return {
+        topic,
+        difficulty,
+        requested_count: count,
+        total_flashcards: validatedFlashcards.length,
+        flashcards: validatedFlashcards,
+      };
+    },
+  },
+
 ];
